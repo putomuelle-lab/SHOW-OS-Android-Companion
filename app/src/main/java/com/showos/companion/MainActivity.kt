@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.provider.Settings
 import android.text.InputType
 import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
@@ -48,8 +49,8 @@ class MainActivity : Activity() {
         tokenInput = EditText(this).apply {
             hint = "Pega aquí el token de Termux"
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
-            singleLine = true
-            importantForAutofill = IMPORTANT_FOR_AUTOFILL_NO
+            isSingleLine = true
+            importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
         }
         val privacy = TextView(this).apply {
             text = "El token solo se mantiene en memoria mientras esta pantalla está abierta. Esta versión únicamente consulta el estado; no ejecuta acciones."
