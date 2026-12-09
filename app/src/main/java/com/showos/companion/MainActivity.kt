@@ -81,7 +81,7 @@ class MainActivity : Activity() {
             addView(endpoint, matchWrap())
             addView(tokenInput, matchWrap())
             addView(privacy, matchWrap())
-            val capabilities = TextView(this).apply {
+            val capabilities = TextView(this@MainActivity).apply {
                 text = buildString {
                     append("SHOW OS TINYFISH · BY MUELLE\n")
                     append("Protocolo compartido: ${AgentCapabilityCatalog.protocol}\n\n")
