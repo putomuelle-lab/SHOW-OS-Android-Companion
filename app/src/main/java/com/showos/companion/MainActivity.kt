@@ -81,6 +81,21 @@ class MainActivity : Activity() {
             addView(endpoint, matchWrap())
             addView(tokenInput, matchWrap())
             addView(privacy, matchWrap())
+            val capabilities = TextView(this).apply {
+                text = buildString {
+                    append("SHOW OS TINYFISH · BY MUELLE\\n")
+                    append("Protocolo compartido: ${AgentCapabilityCatalog.protocol}\\n\\n")
+                    AgentCapabilityCatalog.domains.forEach { (domain, protocols) ->
+                        append(domain).append("\\n")
+                        append(protocols.joinToString(" · ")).append("\\n\\n")
+                    }
+                    append(AgentCapabilityCatalog.status)
+                }
+                textSize = 13f
+                setPadding(12, 16, 12, 16)
+                setBackgroundColor(0xFFEFEFEF.toInt())
+            }
+            addView(capabilities, matchWrap())
             addView(connectButton, matchWrap())
             addView(status, matchWrap())
             addView(settingsButton, matchWrap())
