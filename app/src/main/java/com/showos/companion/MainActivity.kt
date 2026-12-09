@@ -55,7 +55,7 @@ class MainActivity : Activity() {
             importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
         }
         val privacy = TextView(this).apply {
-            text = "El token solo se mantiene en memoria mientras esta pantalla está abierta. Esta versión únicamente consulta el estado; no ejecuta acciones."
+            text = "El token solo se mantiene en memoria mientras esta pantalla está abierta. Esta versión únicamente consulta el estado; no ejecuta acciones. No se envían capturas ni contenido de pantalla."
             textSize = 13f
             setPadding(4, 8, 4, 16)
         }
@@ -68,8 +68,22 @@ class MainActivity : Activity() {
             text = "Comprobar conexión"
             setOnClickListener { checkAgent() }
         }
+        disconnectButton = Button(this).apply {
+            text = "Desconectar y borrar token"
+            setOnClickListener {
+                connectionGeneration += 1
+                tokenInput.setText("")
+                status.text = "Estado: desconectado. Token borrado de memoria."
+                connectButton.isEnabled = true
+            }
+        }
+        val accessibilityDisclosure = TextView(this).apply {
+            text = "Accesibilidad es opcional y permanece desactivada hasta que tú la habilites en Ajustes de Android. La versión actual no lee texto de otras apps, no pulsa controles, no escribe y no captura pantalla. No actives el servicio si no quieres conceder esos permisos."
+            textSize = 13f
+            setPadding(4, 12, 4, 8)
+        }
         val settingsButton = Button(this).apply {
-            text = "Ajustes de accesibilidad"
+            text = "Revisar permisos de accesibilidad (opcional)"
             setOnClickListener {
                 startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
             }
@@ -100,6 +114,8 @@ class MainActivity : Activity() {
             addView(capabilities, matchWrap())
             addView(connectButton, matchWrap())
             addView(status, matchWrap())
+            addView(disconnectButton, matchWrap())
+            addView(accessibilityDisclosure, matchWrap())
             addView(settingsButton, matchWrap())
         }
         setContentView(ScrollView(this).apply { addView(layout) })
@@ -117,6 +133,8 @@ class MainActivity : Activity() {
             return
         }
 
+        connectionGeneration += 1
+        val requestGeneration = connectionGeneration
         connectButton.isEnabled = false
         status.text = "Estado: comprobando agente local…"
         executor.execute {
@@ -151,13 +169,16 @@ class MainActivity : Activity() {
                 connection?.disconnect()
             }
             runOnUiThread {
-                status.text = result
-                connectButton.isEnabled = true
+                if (requestGeneration == connectionGeneration) {
+                    status.text = result
+                    connectButton.isEnabled = true
+                }
             }
         }
     }
 
     override fun onDestroy() {
+        connectionGeneration += 1
         executor.shutdownNow()
         tokenInput.setText("")
         super.onDestroy()
