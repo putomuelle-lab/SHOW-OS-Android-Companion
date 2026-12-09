@@ -12,7 +12,8 @@ This app is the Android user-consent and local-device companion for SHOW OS TINY
 - Health check is authenticated using the local agent token.
 - Accessibility service remains passive and opt-in.
 - No screen content is collected, no clicks or typing are executed, and no screen capture is performed.
-- Token is held in memory only and cleared when the Activity is destroyed.
+- Token is held in memory only, can be cleared with the visible disconnect control, and is also cleared when the Activity is destroyed.
+- Accessibility disclosure is shown before opening Android Settings; the current service remains passive and cannot retrieve window content.
 
 ## Equipment domains
 The shared contract enumerates LX, SO, VIDEO and INFRA protocol families. This is a compatibility roadmap, not a claim that the phone controls all devices. The Android app can later present approved actions and notifications; physical equipment control must be implemented in separate model/firmware-specific adapters and approved by the operator.
