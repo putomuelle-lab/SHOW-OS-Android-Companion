@@ -83,11 +83,11 @@ class MainActivity : Activity() {
             addView(privacy, matchWrap())
             val capabilities = TextView(this).apply {
                 text = buildString {
-                    append("SHOW OS TINYFISH · BY MUELLE\\n")
-                    append("Protocolo compartido: ${AgentCapabilityCatalog.protocol}\\n\\n")
+                    append("SHOW OS TINYFISH · BY MUELLE\n")
+                    append("Protocolo compartido: ${AgentCapabilityCatalog.protocol}\n\n")
                     AgentCapabilityCatalog.domains.forEach { (domain, protocols) ->
-                        append(domain).append("\\n")
-                        append(protocols.joinToString(" · ")).append("\\n\\n")
+                        append(domain).append("\n")
+                        append(protocols.joinToString(" · ")).append("\n\n")
                     }
                     append(AgentCapabilityCatalog.status)
                 }
