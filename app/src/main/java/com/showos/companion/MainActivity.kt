@@ -23,6 +23,8 @@ class MainActivity : Activity() {
     private lateinit var tokenInput: EditText
     private lateinit var status: TextView
     private lateinit var connectButton: Button
+    private lateinit var disconnectButton: Button
+    private var connectionGeneration = 0
 
     // Deliberately fixed to loopback: the app never accepts a remote agent URL.
     private val healthUrl = "http://127.0.0.1:8768/v1/health"
