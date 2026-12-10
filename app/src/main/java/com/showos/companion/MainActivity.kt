@@ -157,7 +157,7 @@ class MainActivity : Activity() {
                         val capabilityArray = json.optJSONArray("capabilities")
                         val capabilities = if (capabilityArray == null) "no declaradas" else
                             (0 until capabilityArray.length()).joinToString(" · ") { capabilityArray.optString(it) }
-                        "CONEXIÓN CORRECTA\\nAgente: ${json.optString("agent", "SHOW OS Agent")}\\nVersión: ${json.optString("version", "desconocida")}\\nPlataforma: ${json.optString("platform", "desconocida")}\\nCapacidades: $capabilities\\nControl de escritorio: ${if (json.optBoolean("desktop_control")) "disponible" else "no disponible"}\\n\\nDiagnóstico únicamente. No se han ejecutado acciones."
+                        "CONEXIÓN CORRECTA\nAgente: ${json.optString("agent", "SHOW OS Agent")}\nVersión: ${json.optString("version", "desconocida")}\nPlataforma: ${json.optString("platform", "desconocida")}\nCapacidades: $capabilities\nControl de escritorio: ${if (json.optBoolean("desktop_control")) "disponible" else "no disponible"}\n\nDiagnóstico únicamente. No se han ejecutado acciones."
                     } else {
                         "Respuesta inesperada del agente."
                     }
