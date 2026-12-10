@@ -23,9 +23,11 @@ class MainActivity : Activity() {
     private lateinit var tokenInput: EditText
     private lateinit var status: TextView
     private lateinit var connectButton: Button
+    private lateinit var disconnectButton: Button
+    private var connectionGeneration = 0
 
     // Deliberately fixed to loopback: the app never accepts a remote agent URL.
-    private val healthUrl = "http://127.0.0.1:8768/v1/health"
+    private val healthUrl = "http://127.0.0.1:8789/v1/health"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,24 +38,24 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
         }
         val subtitle = TextView(this).apply {
-            text = "Conexión local con SHOW OS Universal Agent"
+            text = "Conexión local con SHOW OS Native Agent"
             textSize = 16f
             gravity = Gravity.CENTER
             setPadding(8, 12, 8, 20)
         }
         val endpoint = TextView(this).apply {
-            text = "Agente: 127.0.0.1:8768"
+            text = "Agente: 127.0.0.1:8789"
             textSize = 14f
             setPadding(4, 8, 4, 8)
         }
         tokenInput = EditText(this).apply {
-            hint = "Pega aquí el token de Termux"
+            hint = "Pega aquí el token maestro local de Termux"
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
             isSingleLine = true
             importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
         }
         val privacy = TextView(this).apply {
-            text = "El token solo se mantiene en memoria mientras esta pantalla está abierta. Esta versión únicamente consulta el estado; no ejecuta acciones."
+            text = "El token solo se mantiene en memoria mientras esta pantalla está abierta. Esta versión únicamente consulta el estado; no ejecuta acciones. No se envían capturas ni contenido de pantalla."
             textSize = 13f
             setPadding(4, 8, 4, 16)
         }
@@ -66,8 +68,22 @@ class MainActivity : Activity() {
             text = "Comprobar conexión"
             setOnClickListener { checkAgent() }
         }
+        disconnectButton = Button(this).apply {
+            text = "Desconectar y borrar token"
+            setOnClickListener {
+                connectionGeneration += 1
+                tokenInput.setText("")
+                status.text = "Estado: desconectado. Token borrado de memoria."
+                connectButton.isEnabled = true
+            }
+        }
+        val accessibilityDisclosure = TextView(this).apply {
+            text = "Accesibilidad es opcional y permanece desactivada hasta que tú la habilites en Ajustes de Android. La versión actual no lee texto de otras apps, no pulsa controles, no escribe y no captura pantalla. No actives el servicio si no quieres conceder esos permisos."
+            textSize = 13f
+            setPadding(4, 12, 4, 8)
+        }
         val settingsButton = Button(this).apply {
-            text = "Ajustes de accesibilidad"
+            text = "Revisar permisos de accesibilidad (opcional)"
             setOnClickListener {
                 startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
             }
@@ -81,8 +97,25 @@ class MainActivity : Activity() {
             addView(endpoint, matchWrap())
             addView(tokenInput, matchWrap())
             addView(privacy, matchWrap())
+            val capabilities = TextView(this@MainActivity).apply {
+                text = buildString {
+                    append("SHOW OS TINYFISH · BY MUELLE\n")
+                    append("Protocolo compartido: ${AgentCapabilityCatalog.protocol}\n\n")
+                    AgentCapabilityCatalog.domains.forEach { (domain, protocols) ->
+                        append(domain).append("\n")
+                        append(protocols.joinToString(" · ")).append("\n\n")
+                    }
+                    append(AgentCapabilityCatalog.status)
+                }
+                textSize = 13f
+                setPadding(12, 16, 12, 16)
+                setBackgroundColor(0xFFEFEFEF.toInt())
+            }
+            addView(capabilities, matchWrap())
             addView(connectButton, matchWrap())
             addView(status, matchWrap())
+            addView(disconnectButton, matchWrap())
+            addView(accessibilityDisclosure, matchWrap())
             addView(settingsButton, matchWrap())
         }
         setContentView(ScrollView(this).apply { addView(layout) })
@@ -100,6 +133,8 @@ class MainActivity : Activity() {
             return
         }
 
+        connectionGeneration += 1
+        val requestGeneration = connectionGeneration
         connectButton.isEnabled = false
         status.text = "Estado: comprobando agente local…"
         executor.execute {
@@ -119,7 +154,10 @@ class MainActivity : Activity() {
                 if (code == 200) {
                     val json = JSONObject(body)
                     if (json.optBoolean("ok")) {
-                        "CONEXIÓN CORRECTA\nAgente: ${json.optString("agent", "SHOW OS Agent")}\nVersión: ${json.optString("version", "desconocida")}\nPlataforma: ${json.optString("platform", "desconocida")}\nControl de escritorio: ${if (json.optBoolean("desktop_control")) "disponible" else "no disponible"}\n\nDiagnóstico únicamente. No se han ejecutado acciones."
+                        val capabilityArray = json.optJSONArray("capabilities")
+                        val capabilities = if (capabilityArray == null) "no declaradas" else
+                            (0 until capabilityArray.length()).joinToString(" · ") { capabilityArray.optString(it) }
+                        "CONEXIÓN CORRECTA\nAgente: ${json.optString("agent", "SHOW OS Agent")}\nVersión: ${json.optString("version", "desconocida")}\nPlataforma: ${json.optString("platform", "desconocida")}\nCapacidades: $capabilities\nControl de escritorio: ${if (json.optBoolean("desktop_control")) "disponible" else "no disponible"}\n\nDiagnóstico únicamente. No se han ejecutado acciones."
                     } else {
                         "Respuesta inesperada del agente."
                     }
@@ -129,18 +167,21 @@ class MainActivity : Activity() {
                     "El agente respondió HTTP $code.\n$body"
                 }
             } catch (e: Exception) {
-                "No se pudo conectar con 127.0.0.1:8768.\n${e.javaClass.simpleName}: ${e.message ?: "sin detalles"}\n\nComprueba que start-agent.sh sigue activo en Termux."
+                "No se pudo conectar con 127.0.0.1:8789.\n${e.javaClass.simpleName}: ${e.message ?: "sin detalles"}\n\nComprueba que SHOW OS Native Agent está activo en Termux (puerto 8789)."
             } finally {
                 connection?.disconnect()
             }
             runOnUiThread {
-                status.text = result
-                connectButton.isEnabled = true
+                if (requestGeneration == connectionGeneration) {
+                    status.text = result
+                    connectButton.isEnabled = true
+                }
             }
         }
     }
 
     override fun onDestroy() {
+        connectionGeneration += 1
         executor.shutdownNow()
         tokenInput.setText("")
         super.onDestroy()

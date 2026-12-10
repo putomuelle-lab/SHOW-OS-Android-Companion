@@ -1,0 +1,103 @@
+{
+  "name": "SHOW OS TINYFISH · BY MUELLE",
+  "version": "1.0.0",
+  "protocol": "showos-agent/v1",
+  "clients": [
+    "show-os-web",
+    "academy-web",
+    "android-companion",
+    "desktop-agent"
+  ],
+  "taskStates": [
+    "pending_approval",
+    "running",
+    "succeeded",
+    "failed",
+    "cancelled"
+  ],
+  "riskLevels": [
+    "low",
+    "medium",
+    "high",
+    "critical"
+  ],
+  "android": {
+    "capabilities": [
+      "agent:health",
+      "agent:capabilities:read",
+      "approval:notify",
+      "emergency-stop"
+    ],
+    "permissionModel": "user-consent-per-action",
+    "accessibility": "opt-in; passive diagnostics first; no hidden interaction",
+    "screenCapture": "MediaProjection system consent only",
+    "network": "loopback pairing only; authenticated; no public listener",
+    "healthEndpoint": "GET /v1/health",
+    "capabilitiesEndpoint": "GET /v1/capabilities",
+    "connectionTarget": "http://127.0.0.1:8789",
+    "initialMode": "health-and-capability-discovery-only",
+    "noHardwareWrites": true
+  },
+  "equipmentDomains": {
+    "LX": [
+      "DMX512",
+      "RDM",
+      "Art-Net",
+      "sACN",
+      "OSC",
+      "MIDI",
+      "GDTF",
+      "MVR"
+    ],
+    "SO": [
+      "OSC",
+      "MIDI",
+      "AES70/OCA",
+      "SNMP",
+      "manufacturer-approved console/DSP APIs"
+    ],
+    "VIDEO": [
+      "REST/HTTP",
+      "documented TCP/serial",
+      "PJLink",
+      "VISCA",
+      "NDI",
+      "official processor/matrix/media-server APIs"
+    ],
+    "INFRA": [
+      "SNMP",
+      "allowlisted SSH",
+      "Modbus/TCP",
+      "official APIs"
+    ]
+  },
+  "invariants": [
+    "deny-by-default",
+    "least-privilege",
+    "human-approval-for-high-risk",
+    "auditable-actions",
+    "cancellable-tasks",
+    "no-arbitrary-shell",
+    "no-secret-in-prompts-or-logs",
+    "no-student-live-hardware-control"
+  ],
+  "notes": [
+    "Protocol support is not the same as a tested driver.",
+    "Each equipment driver requires manufacturer/model/firmware-specific verification.",
+    "Unverified equipment remains in assistant or simulation mode."
+  ],
+  "localService": {
+    "protocol": "showos-agent/v1",
+    "defaultLoopback": "http://127.0.0.1:8789",
+    "endpoints": {
+      "health": "GET /v1/health",
+      "capabilities": "GET /v1/capabilities",
+      "browserRead": "POST /v1/read",
+      "automations": "GET|POST /v1/automations and PATCH|DELETE /v1/automations/{id}"
+    },
+    "auth": "Bearer SHOWOS_BROWSER_TOKEN",
+    "scheduledToolAllowlist": [
+      "browser.read"
+    ]
+  }
+}

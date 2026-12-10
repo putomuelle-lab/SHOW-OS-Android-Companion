@@ -28,9 +28,11 @@ Provide an Android-native, user-controlled companion that can expose explicitly 
 
 ## Current integration status
 
-The existing Termux Universal Agent at 127.0.0.1:8768 currently provides an authenticated health endpoint. Its desktop screenshot/action endpoints depend on PyAutoGUI and are unavailable on Android. It does **not** yet expose a native Android Accessibility bridge protocol.
+The SHOW OS Native Agent browser service is the shared local runtime at `127.0.0.1:8789`. It exposes authenticated `GET /v1/health` and `GET /v1/capabilities`, read-only public research, and persistent scheduled research limited to the `browser.read` tool. The Companion now checks this exact protocol and endpoint using the local master token held in memory only.
 
-The Companion must therefore be developed and tested independently first. A versioned, authenticated, loopback-only protocol between the app and the Termux agent is a later integration milestone; do not assume the current agent can control Android.
+The legacy Python Universal Agent at `127.0.0.1:8768` is a separate service and is not the Native Agent runtime. Its desktop screenshot/action endpoints depend on PyAutoGUI and are unavailable on Android. The Companion does not bridge or control that legacy service.
+
+Current Android functionality is health/capability discovery only. It does not execute desktop actions, operate physical equipment, change Academy grades, capture screen contents, or inspect other apps. Pairing, scoped Android device tokens, notification/approval relay and any user-confirmed Android actions remain later milestones.
 
 ## Planned milestones
 
