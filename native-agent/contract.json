@@ -31,7 +31,12 @@
     "permissionModel": "user-consent-per-action",
     "accessibility": "opt-in; passive diagnostics first; no hidden interaction",
     "screenCapture": "MediaProjection system consent only",
-    "network": "loopback pairing only; authenticated; no public listener"
+    "network": "loopback pairing only; authenticated; no public listener",
+    "healthEndpoint": "GET /v1/health",
+    "capabilitiesEndpoint": "GET /v1/capabilities",
+    "connectionTarget": "http://127.0.0.1:8789",
+    "initialMode": "health-and-capability-discovery-only",
+    "noHardwareWrites": true
   },
   "equipmentDomains": {
     "LX": [
@@ -80,5 +85,19 @@
     "Protocol support is not the same as a tested driver.",
     "Each equipment driver requires manufacturer/model/firmware-specific verification.",
     "Unverified equipment remains in assistant or simulation mode."
-  ]
+  ],
+  "localService": {
+    "protocol": "showos-agent/v1",
+    "defaultLoopback": "http://127.0.0.1:8789",
+    "endpoints": {
+      "health": "GET /v1/health",
+      "capabilities": "GET /v1/capabilities",
+      "browserRead": "POST /v1/read",
+      "automations": "GET|POST /v1/automations and PATCH|DELETE /v1/automations/{id}"
+    },
+    "auth": "Bearer SHOWOS_BROWSER_TOKEN",
+    "scheduledToolAllowlist": [
+      "browser.read"
+    ]
+  }
 }

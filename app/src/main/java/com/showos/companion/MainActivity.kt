@@ -27,7 +27,7 @@ class MainActivity : Activity() {
     private var connectionGeneration = 0
 
     // Deliberately fixed to loopback: the app never accepts a remote agent URL.
-    private val healthUrl = "http://127.0.0.1:8768/v1/health"
+    private val healthUrl = "http://127.0.0.1:8789/v1/health"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,18 +38,18 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
         }
         val subtitle = TextView(this).apply {
-            text = "Conexión local con SHOW OS Universal Agent"
+            text = "Conexión local con SHOW OS Native Agent"
             textSize = 16f
             gravity = Gravity.CENTER
             setPadding(8, 12, 8, 20)
         }
         val endpoint = TextView(this).apply {
-            text = "Agente: 127.0.0.1:8768"
+            text = "Agente: 127.0.0.1:8789"
             textSize = 14f
             setPadding(4, 8, 4, 8)
         }
         tokenInput = EditText(this).apply {
-            hint = "Pega aquí el token de Termux"
+            hint = "Pega aquí el token maestro local de Termux"
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
             isSingleLine = true
             importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
@@ -164,7 +164,7 @@ class MainActivity : Activity() {
                     "El agente respondió HTTP $code.\n$body"
                 }
             } catch (e: Exception) {
-                "No se pudo conectar con 127.0.0.1:8768.\n${e.javaClass.simpleName}: ${e.message ?: "sin detalles"}\n\nComprueba que start-agent.sh sigue activo en Termux."
+                "No se pudo conectar con 127.0.0.1:8789.\n${e.javaClass.simpleName}: ${e.message ?: "sin detalles"}\n\nComprueba que SHOW OS Native Agent está activo en Termux (puerto 8789)."
             } finally {
                 connection?.disconnect()
             }
